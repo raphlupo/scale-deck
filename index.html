@@ -78,6 +78,9 @@ $('timer').onclick=()=>{if(iv){clearInterval(iv);iv=0;$('timer').textContent='Re
 for(const m of[1,5,10,15,20,25,30,45,60])$('mins').add(new Option(m+' min',m));
 $('mins').value=dur;$('timer').textContent='Start '+fmt();
 $('mins').onchange=e=>{dur=+e.target.value;try{localStorage.setItem('mins',dur)}catch(x){}clearInterval(iv);iv=0;left=dur*60;$('timer').textContent='Start '+fmt()};
+let lock;
+async function awake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',awake);document.addEventListener('click',awake);awake();
 draw();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const p=document.createElement('p');p.textContent='Ready to work offline.';document.querySelector('main').append(p)}).catch(()=>{})}
 navigator.storage?.persist?.();
