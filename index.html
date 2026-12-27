@@ -11,7 +11,7 @@
 main{max-width:34rem;margin:auto;padding:1rem}
 header{display:flex;justify-content:space-between;align-items:center}
 h1,.key{font-family:Fraunces,Georgia,serif}h1{font-size:1.3rem}
-button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.6rem 1rem;cursor:pointer}
+select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.6rem 1rem;cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--brass)}
 #card{background:var(--card);border-bottom:6px solid var(--brass);border-radius:10px;text-align:center;padding:1.5rem 1rem}
 .key{font-size:6rem;line-height:1.1;color:var(--brass)}
@@ -24,7 +24,7 @@ h2{font-size:1rem;margin:.8rem 0 .2rem}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head><body><main>
-<header><h1>Scale deck</h1><button id="timer">Start 20:00</button></header>
+<header><h1>Scale deck</h1><span><select id="mins" aria-label="Timer length in minutes"></select> <button id="timer">Start 20:00</button></span></header>
 <section id="card" aria-live="polite"><div class="key" id="key"></div><div id="type"></div><div id="shape"></div></section>
 <div class="row"><button id="done">Played it, next</button><button id="skip">Skip</button><button id="undo">Undo</button></div>
 <p id="stats"></p>
@@ -68,12 +68,16 @@ for(const g in G){const h=document.createElement('h2');h.textContent=g;$('opts')
   for(const name of list){const key=i?g+name:name,l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!S.off[key];
    c.onchange=()=>{S.off[key]=!c.checked;hist=[];save();draw()};l.append(c,' '+name);box.append(l)}
   $('opts').append(box)})}
-let left=1200,end=0,iv;
+let dur=20;try{dur=+localStorage.getItem('mins')||20}catch(e){}
+let left=dur*60,end=0,iv;
 const fmt=()=>Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 $('timer').onclick=()=>{if(iv){clearInterval(iv);iv=0;$('timer').textContent='Resume '+fmt();return}
- if(!left)left=1200;end=Date.now()+left*1000;
+ if(!left)left=dur*60;end=Date.now()+left*1000;
  const tick=()=>{left=Math.max(0,Math.round((end-Date.now())/1000));$('timer').textContent='Pause '+fmt();if(!left){clearInterval(iv);iv=0;$('timer').textContent='Time’s up'}};
  iv=setInterval(tick,500);tick()};
+for(const m of[1,5,10,15,20,25,30,45,60])$('mins').add(new Option(m+' min',m));
+$('mins').value=dur;$('timer').textContent='Start '+fmt();
+$('mins').onchange=e=>{dur=+e.target.value;try{localStorage.setItem('mins',dur)}catch(x){}clearInterval(iv);iv=0;left=dur*60;$('timer').textContent='Start '+fmt()};
 draw();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const p=document.createElement('p');p.textContent='Ready to work offline.';document.querySelector('main').append(p)}).catch(()=>{})}
 navigator.storage?.persist?.();
